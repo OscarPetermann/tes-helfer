@@ -141,8 +141,19 @@ button.p,button[aria-pressed=true]:not(.tabb):not(.ccard){background:var(--acc);
 .step.nextstep{outline:3px solid color-mix(in srgb,var(--gold) 70%,transparent);outline-offset:2px;border-radius:10px}
 #khint{margin:-4px 2px 10px}
 kbd{font:600 12px system-ui;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--card)}
+
+.cchars{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.cchars .cl{font-weight:700;margin-right:2px}
+.cchar{display:inline-flex;gap:8px;align-items:center;padding:4px 12px 4px 4px;border:1.5px solid var(--acc);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;text-align:left}
+.cchar.off{opacity:.55;border-style:dashed}
+.cchar small{display:block;color:var(--mute);font-size:.8em;line-height:1.15}
+.cchar b{display:block;line-height:1.2}
+.phone .cchar{cursor:default}
+.cchar .av{width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid var(--gold);flex:none}
+.cchar .av.nopic{display:grid;place-items:center;background:var(--line);color:#fff;font:700 18px Georgia,serif}
 </style></head><body><main>
 <div class="cbar" id="cbar" role="group" aria-label="Kampagne"><label for="csel">Kampagne</label><select id="csel"></select><button data-c="new">Neu</button><button data-c="ren">Umbenennen</button><button data-c="dup">Duplizieren</button><button data-c="del">Löschen</button><button data-c="exp">Exportieren</button><button data-c="imp">Importieren</button><button data-c="send" title="Tag, EP und Phasenstand als Code erzeugen">Übergabecode erzeugen</button><button data-c="recv" title="Code vom anderen Gerät einfügen">Code einfügen</button><button id="modeb" title="Ansicht umschalten"></button><input type="file" id="cfile" accept=".json,application/json" hidden><span class="mute" id="cinfo"></span></div>
+<div id="cchars" class="cchars" aria-label="Abenteurer der Kampagne"></div>
 <nav class="tabs" role="tablist" aria-label="Bereiche"><button class="tabb" id="tb-day" role="tab" aria-pressed="true">Tagesablauf</button><button class="tabb" id="tb-bat" role="tab" aria-pressed="false">Kampfablauf</button><button class="tabb" id="tb-sim" role="tab" aria-pressed="false">Schlacht-Simulator</button><button class="tabb" id="tb-adv" role="tab" aria-pressed="false">Abenteurer</button><button class="tabb" id="tb-chr" role="tab" aria-pressed="false">Charaktere</button></nav>
 <div id="khint" class="mute" hidden><kbd>Leertaste</kbd> setzt den nächsten Haken, danach geht es in die nächste Phase. <kbd>Umschalt</kbd> + <kbd>Leertaste</kbd> schließt Tag bzw. Schlacht ab.</div>
 <section id="view-day"><div id="dayroot"></div></section>
@@ -1134,6 +1145,14 @@ const apv=()=>{const p=isPhone();document.body.classList.toggle("phone",p);const
 document.getElementById("modeb").addEventListener("click",()=>{lss("tes-mode",isPhone()?"pc":"handy");apv()});
 addEventListener("resize",()=>{if((lsg("tes-mode")||"auto")==="auto")apv()});
 apv();
+
+// Abenteurer der gewählten Kampagne anzeigen
+const campChars=()=>{const R=document.getElementById("cchars");if(!R||typeof ADV==="undefined")return;const L=ADV.list||[];
+ R.innerHTML=L.length?`<span class="cl">Mit dabei:</span>`+L.map(x=>`<button type="button" class="cchar${x.aktiv?"":" off"}" data-cc="${x.id}" title="${x.aktiv?"spielt mit":"pausiert"}">${typeof avatar==="function"?avatar(x):""}<span><b>${uesc(x.name||"?")}</b><small>${uesc([x.volk,x.klasse].filter(Boolean).join(" · ")||"Volk und Klasse offen")}${x.aktiv?"":" · pausiert"}</small></span></button>`).join(""):`<span class="mute">Noch keine Abenteurer in dieser Kampagne. Lege sie im Reiter „Abenteurer“ an.</span>`};
+document.getElementById("cchars").addEventListener("click",e=>{const b=e.target.closest("[data-cc]");if(!b||document.body.classList.contains("phone"))return;ADV.sel=+b.dataset.cc;showView("adv")});
+const _sv=showView;showView=function(v){_sv(v);campChars()};
+const _ar=arender;arender=function(){_ar.apply(this,arguments);campChars()};
+campChars();
 if(location.hash.indexOf("#u=")===0){const h=location.hash;history.replaceState(null,"",location.pathname+location.search);setTimeout(()=>importCode(h),200)}
 })();
 </script>
