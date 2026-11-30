@@ -8,12 +8,12 @@ const chCur=()=>LIB.list.find(c=>c.id===LIB.sel)||null;
 function chStats(ch){const by={};ch.hist.forEach(h=>{(by[h.cid]=by[h.cid]||[]).push(h)});let ep=0,nl=0;Object.values(by).forEach(g=>{g.sort((x,y)=>x.partie-y.partie||x.tag-y.tag);const l=g[g.length-1];ep+=l.ep||0;nl+=l.nlog||0});const last=ch.hist.slice().sort((a,b)=>a.t<b.t?1:-1)[0];return{camps:Object.keys(by).length,parts:ch.hist.length,ep,nl,last}}
 const fdt=t=>{try{return new Date(t).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})}catch(e){return""}};
 const CHX=`<div class="bar"><button data-cb="pic">Illustration wählen</button></div>`;
-function chRefresh(){const a=chCur(),R=document.getElementById("chrroot"),g=R.querySelector(".cgrid"),h=R.querySelector(".hero");if(g)g.innerHTML=LIB.list.map(c=>ccard(c,c.id===LIB.sel,`data-csel="${c.id}"`)).join("")+`<button class="ccard add" data-cb="add"><span style="font-size:34px;line-height:1">+</span>Charakter</button>`;if(h&&a){const t=document.createElement("div");t.innerHTML=hero(a,CHX);h.replaceWith(t.firstElementChild)}}
+function chRefresh(){const a=chCur(),R=document.getElementById("chrroot"),g=R.querySelector(".cgrid"),h=R.querySelector(".hero");if(g)g.innerHTML=LIB.list.map(c=>ccard(c,c.id===LIB.sel,`data-csel="${c.id}"`)).join("")+`<button class="ccard add" data-cb="add"><span style="font-size:34px;line-height:1">+</span>Charakter</button><button class="ccard add" data-cb="rand"><span style="font-size:30px;line-height:1">🎲</span>Zufall</button>`;if(h&&a){const t=document.createElement("div");t.innerHTML=hero(a,CHX);h.replaceWith(t.firstElementChild)}}
 function picDlg(o){const cur=(portOf(o)||{}).id,list=o.volk?PORT.filter(p=>p.v===o.volk):PORT;return uiModal({title:"Illustration wählen",ok:"Übernehmen",html:`<p class="mute">${o.volk?"Die vier Abbildungen der Volk-Bögen für "+aesc(o.volk)+".":"Wähle zuerst ein Volk, dann siehst du dessen Bögen. Hier alle Abbildungen."}</p><div class="pgrid">${list.map(p=>`<label class="pick"><input type="radio" name="pic" value="${p.id}"${p.id===cur?" checked":""}><img src="${p.s}" alt="${aesc(p.t)}">${aesc(p.t)}</label>`).join("")}</div>`,collect:f=>{const r=f.querySelector('input[name="pic"]:checked');return r?r.value:null}})}
 function crender(){const R=document.getElementById("chrroot");if(!R)return;const a=chCur();
 const inp=(f,v)=>`<input data-lf="${f}" value="${aesc(v)}">`,num=(f,v,mx)=>`<input type="number" data-lf="${f}" value="${aesc(v)}" min="0" max="${mx}" style="width:5.2em">`;
 let h=`<div class="dcard"><h2>Charakter-Bibliothek</h2><p class="mute">Bereite hier Charaktere unabhängig von Kampagnen vor. Beim Start einer Kampagne wählst du sie aus; den Kampagnenstand schreibst du später zurück, daraus entsteht die Statistik.</p>
-<div class="cgrid">${LIB.list.map(c=>ccard(c,c.id===LIB.sel,`data-csel="${c.id}"`)).join("")}<button class="ccard add" data-cb="add"><span style="font-size:34px;line-height:1">+</span>Charakter</button></div>
+<div class="cgrid">${LIB.list.map(c=>ccard(c,c.id===LIB.sel,`data-csel="${c.id}"`)).join("")}<button class="ccard add" data-cb="add"><span style="font-size:34px;line-height:1">+</span>Charakter</button><button class="ccard add" data-cb="rand"><span style="font-size:30px;line-height:1">🎲</span>Zufall</button></div>
 <div class="bar"><button data-cb="exp"${LIB.list.length?"":" disabled"}>Bibliothek exportieren</button><button data-cb="imp">Bibliothek importieren</button><button data-cb="csv"${LIB.list.some(c=>c.hist.length)?"":" disabled"}>Statistik als CSV</button><input type="file" id="chfile" accept=".json,application/json" hidden></div></div>`;
 if(!a)h+=`<p class="mute">Noch kein Charakter angelegt. Mit „+ Charakter“ legst du den ersten an.</p>`;
 else{h+=`<div class="dcard">${hero(a,`<div class="bar"><button data-cb="pic">Illustration wählen</button></div>`)}<div class="afrm"><label>Name ${inp("name",a.name)}</label><label>Spieler ${inp("spieler",a.spieler)}</label>
@@ -38,7 +38,8 @@ else if(d.lr!==undefined){const[k,i]=d.lr.split(".");a[k][+i]=e.target.value}
 lsave();if(d.lf==="volk")crender();else chRefresh()});
 document.addEventListener("click",e=>{if(!e.target.closest("#chrroot"))return;const s=e.target.closest("[data-csel]");if(s){LIB.sel=+s.dataset.csel;lsave();return crender()}
 const b=e.target.closest("[data-cb]");if(!b)return;const k=b.dataset.cb,a=chCur(),i=+b.dataset.i;
-if(k==="add"){const c=libNew();LIB.sel=c.id}
+if(k==="rand"){randChar();return}
+else if(k==="add"){const c=libNew();LIB.sel=c.id}
 else if(k==="addl"&&a)a.lines.push({n:"",w:""});
 else if(k==="pic"&&a){picDlg(a).then(id=>{if(id){a.bild=id;lsave();crender()}});return}
 else if(k==="dl"&&a)a.lines.splice(i,1);
