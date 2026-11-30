@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TES: Tag, Kampf und Simulator</title>
+<style><!--@style css/01-basis.css--></style>
+<style><!--@style css/02-design.css--></style>
+<style><!--@style css/03-toast.css--></style></head><body><main>
+<div class="cbar" id="cbar" role="group" aria-label="Kampagne"><label for="csel">Kampagne</label><select id="csel"></select><button data-c="new">Neu</button><button data-c="ren">Umbenennen</button><button data-c="dup">Duplizieren</button><button data-c="del">Löschen</button><button data-c="exp">Exportieren</button><button data-c="imp">Importieren</button><button data-c="send" title="Tag, EP und Phasenstand als Code erzeugen">Übergabecode erzeugen</button><button data-c="recv" title="Code vom anderen Gerät einfügen">Code einfügen</button><button id="modeb" title="Ansicht umschalten"></button><input type="file" id="cfile" accept=".json,application/json" hidden><span class="mute" id="cinfo"></span></div>
+<nav class="tabs" role="tablist" aria-label="Bereiche"><button class="tabb" id="tb-day" role="tab" aria-pressed="true">Tagesablauf</button><button class="tabb" id="tb-bat" role="tab" aria-pressed="false">Kampfablauf</button><button class="tabb" id="tb-sim" role="tab" aria-pressed="false">Schlacht-Simulator</button><button class="tabb" id="tb-adv" role="tab" aria-pressed="false">Abenteurer</button><button class="tabb" id="tb-chr" role="tab" aria-pressed="false">Charaktere</button></nav>
+<div id="khint" class="mute" hidden><kbd>Leertaste</kbd> setzt den nächsten Haken, danach geht es in die nächste Phase. <kbd>Umschalt</kbd> + <kbd>Leertaste</kbd> schließt Tag bzw. Schlacht ab.</div>
+<section id="view-day"><div id="dayroot"></div></section>
+<section id="view-chr" hidden><div id="chrroot"></div></section>
+<section id="view-adv" hidden><div id="advroot"></div></section>
+<section id="view-bat" hidden><div id="batroot"></div></section>
+<div id="view-sim" hidden>
+<h1>Gegnerzug-Simulator</h1>
+<div class="app">
+<section class="left">
+<div class="bar" id="mats" role="group" aria-label="Matten"></div>
+<div class="bar" id="tools" role="group" aria-label="Werkzeug"></div>
+<div class="legend" role="group" aria-label="Farblegende"><span><b>Stufe:</b></span><span><i class="dot" style="background:var(--l1)"></i>1</span><span><i class="dot" style="background:var(--l5)"></i>5</span><span><i class="dot" style="background:var(--l10)"></i>10</span><span><i class="dot" style="background:var(--l20)"></i>20</span><span><i class="dot" style="background:var(--adv)"></i>Abenteurer</span><span><i class="dot" style="background:#e3b93c"></i>Beutefeld ★</span><span><b>Status:</b></span><span><i class="ring"></i>bleibt stehen</span><span><i class="ring rm"></i>bewegt</span><span><i class="ring rw"></i>noch nicht dran</span></div>
+<svg id="map" role="img" aria-label="Schlachtfeld"></svg>
+
+<p class="mute">Beutefeld: Felder antippen, die als Ziel dienen (z. B. Kisten oder Zielorte einer Mission). „Gegnerbewegung: zu Beutefeldern“ lässt alle Gegner stattdessen bis zu 2 Felder auf das nächste freie Beutefeld zuziehen. Erreicht ein Gegner oder ein Abenteurer (beim Ziehen oder Setzen) ein Beutefeld, wird es zerstört; der Gegner zieht dann mit der restlichen Bewegung direkt zum nächsten Beutefeld weiter. Erst wenn alle zerstört sind, gilt wieder die Regelbewegung. Angriffe auf Abenteurer in Reichweite bleiben unberührt.</p>
+<p class="mute">Wählen: Matte oder Einheit antippen und ziehen. Die Matte rastet auf dem Raster ein, Einheiten und Hindernisse auf ihr wandern mit.</p>
+</section>
+<aside class="side" aria-label="Steuerung und Details">
+<div class="bar"><button class="p" id="go">Gegnerzug starten</button><button id="ustep">Letzten Gegner zurück</button><button id="undo">Letzte Runde zurück</button><button id="reset">Alle Züge zurücksetzen</button></div>
+<div id="ord" aria-live="polite"></div>
+<p id="pvi" class="mute" style="color:var(--ink);font-size:15px;margin:8px 0" aria-live="polite"></p>
+<pre id="log" aria-live="polite">Lege Matten an (wie im Original: 1 Start-Matte, 1 Scharmützel-Matte, je bis zu 3 mal 3-, 6- und 7-Feld und 1 mal 19-Feld), setze Abenteurer und Gegner und starte den Gegnerzug.</pre>
+
+<div id="ed"></div>
+<div id="sk" aria-live="polite"></div>
+</aside>
+</div>
+<h2>Gegner im Spiel</h2>
+<div class="tw" id="gt"></div>
+
+<details id="cat" open><summary>Gegner-Katalog: frei bearbeiten und ergänzen</summary>
+<div class="bar"><input id="cq" type="search" placeholder="Suchen: Name oder Fertigkeit" aria-label="Katalog durchsuchen" style="min-width:210px;padding:8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"><select id="cp" aria-label="Provinz filtern" style="padding:8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)"><option value="">Alle Provinzen</option><option value="ALG">Allgemein (ohne Code)</option><option value="SM">SM Schwarzmarsch</option><option value="CY">CY Cyrodiil</option><option value="HO">HO Hochfels</option><option value="MW">MW Morrowind</option><option value="HR">HR Himmelsrand</option><option value="EL">EL Elsweyr</option><option value="HA">HA Hammerfall</option><option value="SE">SE Sommersend</option><option value="VW">VW Valenwald</option></select><button class="catb p" id="cn">+ Neuer Gegner</button><button class="catb" id="cx">Als Tabelle kopieren (Excel)</button><button class="catb" id="cv">Aus Excel einfügen …</button></div>
+<p class="mute" id="cmsg" style="margin:0 0 6px" aria-live="polite">Zellen direkt anklicken und ändern, die Änderungen werden sofort gespeichert. Ziele: 99 = alle möglichen Einheiten. Chip: Herz = LP, Gold oben rechts = Kampf, Lila unten links = Reichweite, Schild = Verteidigung.</p>
+<div id="cim" hidden><textarea id="ctx" rows="5" aria-label="Tabelle aus Excel einfügen" placeholder="Zeilen aus Excel hier einfügen (Strg+V). Reihenfolge der Spalten: Name, Provinz, Art, Stufe, LP, Kampf, Reichweite, Verteidigung, Ziele, Priorität, Fertigkeiten"></textarea><div class="bar"><button class="catb p" id="cvok">Übernehmen</button><button class="catb" id="cvno">Schließen</button></div></div>
+<div class="tw" id="ctw" style="max-height:64vh;overflow:auto"><table id="ct"></table></div>
+<details style="margin-top:8px"><summary style="font-size:15px">Als Text sichern (JSON)</summary><textarea id="cj" rows="4" aria-label="Katalog als Text"></textarea><div class="bar"><button class="catb" id="ci">Text als Katalog übernehmen</button></div></details></details>
+
+<p class="mute">Nach Anleitung S. 65: Gegner handeln von hoher zur niedrigen Stufe. Wer niemanden anzielen kann, bewegt sich bis zu 2 Felder zum nahesten freien Feld, von dem aus er mindestens 1 Einheit anzielen kann. Bei gleichwertigen Feldern entscheidest du per Tipp. Entfernung und Reichweite werden nur über vorhandene Felder gemessen, nicht über leere Stellen neben den Matten und nicht durch Hindernisse. Die Sichtweite (selbe oder angrenzende Matte) wird geprüft. Gegnerfertigkeiten und Kisten werden nicht berücksichtigt.</p>
+<p class="mute"><b>Katalog:</b> Beim Platzieren filterst du die Liste nach Provinz (Code auf dem Chip unter dem Namen, Anleitung S. 6). Unter der Tabelle trägst du Gegner-Chips einmal ein. Danach wählst du beim Platzieren (Werkzeug „Gegner“) oder im Editor nur noch den Gegnertyp. <b>Tabelle und Markierungen:</b> Die Tabelle zeigt alle Gegner in Handlungsreihenfolge (hohe Stufe zuerst, gleiche Stufe = gleicher Rang, dann wählst du im Gegnerzug, wer zuerst zieht). Tippe auf eine Zeile, um den Gegner zu bearbeiten. „Letzten Gegner zurück“ (oder Strg+Z) nimmt den zuletzt gezogenen Gegner zurück, so kannst du Reihenfolgen vergleichen. LP, Kampf, Verteidigung und Fertigkeiten trägst du vom Gegner-Chip ein.  Rote Pfeile und „Ziel“ zeigen, welchen Abenteurer ein Gegner anvisiert (gestrichelt: gleiche Priorität, die Gruppe wählt). Das grüne Etikett „bleibt stehen“ heißt: Der Gegner muss sich nicht bewegen. Die gestrichelte Linie zeigt seinen zurückgelegten Weg.</p>
+</div>
+</main>
+
+<script><!--@include js/01-ui-modal.js--></script>
+<script><!--@include data/karte-schwarzmarsch.js--></script>
+<script><!--@include data/karte-hexschema.js--></script>
+<script><!--@include js/10-sim-state.js js/11-sim-fertigkeiten.js js/12-sim-katalog.js js/13-sim-engine.js js/14-sim-render.js js/15-sim-events.js js/16-tag-events.js js/17-tag-region.js js/18-tag-karte.js js/19-tag-ablauf.js js/20-kampf.js--></script><script><!--@include data/portraits.js--></script>
+<script><!--@include js/30-abenteurer.js--></script>
+<script><!--@include js/31-charaktere.js--></script>
+<script><!--@include data/fertigkeiten-symbole.js--></script>
+<script><!--@include data/fertigkeiten-karten.js--></script>
+<script><!--@include data/fertigkeiten-varianten.js--></script>
+<script><!--@include js/40-tableau.js--></script>
+<script><!--@include js/50-tastatur.js--></script>
+
+<script><!--@include js/51-ansicht-und-uebergabe.js--></script>
+</body></html>
