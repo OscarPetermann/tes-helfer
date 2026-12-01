@@ -839,7 +839,10 @@ const advFromChar=(ch,id)=>({id,cid:ch.id,bild:ch.bild||"",aktiv:true,spieler:ch
 function writeBack(a,fin){let ch=LIB.list.find(c=>c.id===a.cid);if(!ch){ch=libNew({bild:a.bild,name:a.name,spieler:a.spieler,volk:a.volk,klasse:a.klasse,form:a.form,lp:a.lp,aus:a.aus,mag:a.mag,kmp:a.kmp,erh:a.erh,lines:JSON.parse(JSON.stringify(a.lines)),ausr:a.ausr.slice(),ruck:a.ruck.slice(),notiz:a.notiz,brett:a.brett?JSON.parse(JSON.stringify(a.brett)):null,akt:a.akt?a.akt.slice():null,erl:a.erl?a.erl.slice():null,fok:+a.fok||0});a.cid=ch.id}
 const c=ADV.camp,k=CAMP.cur+"-"+c.partie,e={k,cid:CAMP.cur,camp:cCur().name,partie:c.partie,tag:DAY.d,t:new Date().toISOString(),klasse:a.klasse,meister:!!a.meister,volk:a.volk,lp:a.lp,aus:a.aus,mag:a.mag,kmp:a.kmp,erh:a.erh,gesp:a.gesp,ep:spent(a),nlog:a.log.length,log:a.log.map(l=>({w:l.w,t:l.t,ep:l.ep})),lines:a.lines.filter(l=>l.n).map(l=>l.n+(l.w?" ("+l.w+")":"")),fin:!!fin},i=ch.hist.findIndex(h=>h.k===k);
 if(i>=0){e.fin=e.fin||ch.hist[i].fin;ch.hist[i]=e}else ch.hist.push(e);a.wb=e.t;if(a.brett)ch.brett=JSON.parse(JSON.stringify(a.brett));if(a.akt)ch.akt=a.akt.slice();if(a.erl)ch.erl=a.erl.slice();ch.fok=+a.fok||0;lsave();return ch}
-function addDlg(){const volk=Object.keys(VOLK);uiModal({title:"Abenteurer hinzufügen",ok:"Hinzufügen",html:`<label>Charakter aus der Bibliothek<select data-f="from"><option value="">– neuen Charakter anlegen –</option>${LIB.list.map(c=>`<option value="${c.id}">${uesc(c.name)}${c.volk?" ("+uesc(c.volk)+")":""}${c.klasse?", "+uesc(c.klasse):""}</option>`).join("")}</select></label><div class="urow"><div class="unew" style="display:contents"><label>Name<input data-f="n"></label><label>Volk<select data-f="v"><option value="">– später –</option>${volk.map(v=>`<option>${v}</option>`).join("")}</select></label><label>Klasse<input data-f="k"></label></div><div class="uprev" hidden></div></div>`,
+const klNorm=v=>(v||"").trim().toLowerCase();
+const klTaken=(k,exceptId)=>!!klNorm(k)&&ADV.list.some(x=>x.id!==exceptId&&klNorm(x.klasse)===klNorm(k));
+const klOpts=(sel,exceptId,leer)=>{const names=KLASSEN.map(k=>k.n);if(sel&&!names.includes(sel))names.push(sel);return `<option value="">${leer}</option>`+names.map(n=>{const t=klTaken(n,exceptId)&&n!==sel;return `<option${n===sel?" selected":""}${t?" disabled":""} value="${aesc(n)}">${aesc(n)}${t?" (schon vergeben)":""}</option>`}).join("")};
+function addDlg(){const volk=Object.keys(VOLK);uiModal({title:"Abenteurer hinzufügen",ok:"Hinzufügen",html:`<label>Charakter aus der Bibliothek<select data-f="from"><option value="">– neuen Charakter anlegen –</option>${LIB.list.map(c=>{const t=klTaken(c.klasse,0);return `<option value="${c.id}"${t?" disabled":""}>${uesc(c.name)}${c.volk?" ("+uesc(c.volk)+")":""}${c.klasse?", "+uesc(c.klasse):""}${t?" – Klasse schon vergeben":""}</option>`}).join("")}</select></label><div class="urow"><div class="unew" style="display:contents"><label>Name<input data-f="n"></label><label>Volk<select data-f="v"><option value="">– später –</option>${volk.map(v=>`<option>${v}</option>`).join("")}</select></label><label>Klasse<select data-f="k">${klOpts("",0,"– später –")}</select></label></div><div class="uprev" hidden></div></div>`,
 setup:f=>{f.addEventListener("change",e=>{if(e.target.dataset.f==="from")uSync(f)});uSync(f)},
 collect:f=>{const g=k=>f.querySelector(`[data-f="${k}"]`).value;return{from:g("from"),n:g("n").trim(),v:g("v"),k:g("k").trim()}}}).then(r=>{if(!r)return;let ch=r.from?LIB.list.find(c=>c.id===+r.from):libNew({name:r.n||undefined,volk:r.v,klasse:r.k});if(!ch)return;
 if(ADV.list.some(x=>x.cid===ch.id)){uiModal({title:"Schon dabei",msg:`„${uesc(ch.name)}“ ist in dieser Kampagne bereits angelegt.`,cancel:null});return}
@@ -866,7 +869,7 @@ if(!a)h+=`<p class="mute">Noch kein Abenteurer angelegt. Mit „+ Abenteurer“ 
 else{h+=`<div class="dcard">${hero(a,`<div class="bar"><button data-ab="pic">Illustration wählen</button></div>`)}<div class="afrm">
 <label>Name ${inp("name",a.name)}</label><label>Spieler ${inp("spieler",a.spieler)}</label>
 <label>Volk <select data-af="volk"><option value="">–</option>${Object.keys(VOLK).map(v=>`<option${a.volk===v?" selected":""}>${v}</option>`).join("")}</select></label>
-<label>Klasse ${inp("klasse",a.klasse)}</label>
+<label>Klasse <select data-af="klasse">${klOpts(a.klasse,a.id,"– noch offen –")}</select></label>
 <label class="achk"><input type="checkbox" data-af="meister"${a.meister?" checked":""}> Klasse gemeistert</label>
 <label class="achk"><input type="checkbox" data-af="aktiv"${a.aktiv?" checked":""}> spielt in dieser Partie mit</label></div>
 <h3>Werte (aktueller Stand)</h3><div class="afrm"><label>Leben ${num("lp",a.lp,0,99)}</label><label>Ausdauer ${num("aus",a.aus,0,6)}</label><label>Magicka ${num("mag",a.mag,0,6)}</label><label>Kampf ${num("kmp",a.kmp,0,6)}</label><label>Erholung ${num("erh",a.erh,0,9)}</label><label>Gesparte EP (max. 3) ${num("gesp",a.gesp,0,3)}</label>
@@ -885,11 +888,12 @@ R.innerHTML=h+kb}
 document.addEventListener("input",e=>{const d=e.target.dataset;if(!e.target.closest("#advroot"))return;const a=cur(),c=ADV.camp;
 if(d.cf!==undefined){c[d.cf]=d.cf==="gep"||d.cf==="partie"?(+e.target.value||0):e.target.value}
 else if(d.cq!==undefined){const[i,k]=d.cq.split(".");c.q[+i][k]=e.target.value}
+else if(a&&d.af==="klasse"&&klTaken(e.target.value,a.id)){toast("Die Klasse „"+e.target.value+"“ ist in dieser Kampagne schon vergeben.");e.target.value=a.klasse||"";return}
 else if(a&&d.af!==undefined){const f=d.af,t=e.target;a[f]=t.type==="checkbox"?t.checked:(["lp","aus","mag","kmp","erh","gesp"].includes(f)?(+t.value||0):t.value);if(f==="gesp")a.gesp=Math.min(3,Math.max(0,a.gesp));
 if(f==="volk"&&t.value&&!a.log.length){const v=VOLK[t.value];[a.lp,a.aus,a.mag,a.kmp,a.erh]=v;a.lp=v[0]}}
 else if(a&&d.al!==undefined){const[i,k]=d.al.split(".");a.lines[+i][k]=e.target.value}
 else if(a&&d.ar!==undefined){const[k,i]=d.ar.split(".");a[k][+i]=e.target.value}
-asave();if(d.cf==="partie"||d.af==="volk"||d.af==="aktiv"||d.af==="meister")arender();else if(d.af!==undefined)advRefresh()});
+asave();if(d.cf==="partie"||d.af==="volk"||d.af==="aktiv"||d.af==="meister"||d.af==="klasse")arender();else if(d.af!==undefined)advRefresh()});
 
 document.addEventListener("click",e=>{const R=e.target.closest("#advroot");if(!R)return;const s=e.target.closest("[data-asel]");if(s){ADV.sel=+s.dataset.asel;asave();return arender()}
 const b=e.target.closest("[data-ab]");if(!b)return;const k=b.dataset.ab,a=cur(),c=ADV.camp,i=+b.dataset.i;
