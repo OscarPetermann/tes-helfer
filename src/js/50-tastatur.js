@@ -7,7 +7,7 @@ const cfg=()=>!$id("view-day").hidden?{root:$id("dayroot"),att:"dchk",sel:'[data
 const nextBox=c=>[...c.root.querySelectorAll(`.step input[type=checkbox][data-${c.att}]`)].find(b=>!b.checked&&!b.disabled&&b.dataset[c.att]!=="skipRest");
 function mark(){const c=cfg();$id("khint").hidden=!c;document.querySelectorAll(".step.nextstep").forEach(x=>x.classList.remove("nextstep"));if(!c)return;const b=nextBox(c);if(b&&b.closest(".step"))b.closest(".step").classList.add("nextstep")}
 ["dayroot","batroot"].forEach(i=>new MutationObserver(mark).observe($id(i),{childList:true}));
-["view-day","view-bat","view-sim","view-adv","view-chr"].forEach(i=>new MutationObserver(mark).observe($id(i),{attributes:true,attributeFilter:["hidden"]}));
+["view-home","view-day","view-bat","view-sim","view-adv","view-map","view-chr","view-stat"].forEach(i=>new MutationObserver(mark).observe($id(i),{attributes:true,attributeFilter:["hidden"]}));
 document.addEventListener("keydown",e=>{
 if(e.code!=="Space"||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
 const el=e.target,tag=el.tagName;

@@ -29,9 +29,9 @@ function rday(){const D=DAY,st=dsteps(D.ph),pills=PHN.map((n,i)=>`<button class=
 const sk=D.ph===2&&D.enc==="keine";
 const steps=st.map(s=>`<div class="step${D.st[s.k]?" done":""}"><input type="checkbox" data-dchk="${s.k}"${D.st[s.k]?" checked":""} aria-label="${esc(s.t)}"><div><b>${esc(s.t)}</b><div class="dd">${esc(s.d)}</div>${s.x?`<div class="dx">${s.x}</div>`:""}</div></div>`).join("");
 const last=D.ph===4,ks=Math.max(0,D.ep)*Math.max(1,D.n),pr=Object.entries(PROV).map(([k,v])=>[k,`${k} ${v}`]);
-$("#dayroot").innerHTML=`<div class="dgrid"><div class="dmain"><div class="pills" role="group" aria-label="Phasen">${pills}</div>
+mapRender();$("#dayroot").innerHTML=`<div class="dgrid"><div class="dmain"><div class="pills" role="group" aria-label="Phasen">${pills}</div>
 <div class="dcard"><h2>Tag ${D.d}: ${PHN[D.ph]}</h2>${D.d>=12?`<div class="warn">${D.d>12?"Tag 12 ist vorbei: Wurde die Gildenquest nicht abgeschlossen, ist sie gescheitert.":"Letzter Tag: Die Gildenquest muss heute abgeschlossen werden."}</div>`:""}${sk?'<p class="mute">Keine Begegnung gestartet: Diese Phase wird übersprungen.</p>':""}${steps}
-<div class="bar" style="margin-top:12px">${D.ph>0?'<button class="dbtn" data-dact="prev">← Zurück</button>':""}${last?'<button class="dbtn p" data-dact="nextday">Tag abschließen: Nächster Tag</button>':'<button class="dbtn p" data-dact="next">Weiter zu '+PHN[D.ph+1]+' →</button>'}</div></div>${mapCard()}</div>
+<div class="bar" style="margin-top:12px">${D.ph>0?'<button class="dbtn" data-dact="prev">← Zurück</button>':""}${last?'<button class="dbtn p" data-dact="nextday">Tag abschließen: Nächster Tag</button>':'<button class="dbtn p" data-dact="next">Weiter zu '+PHN[D.ph+1]+' →</button>'}</div></div></div>
 <aside class="dside"><div class="dcard"><h2>Spielstand</h2><div class="kv">
 <label>Tag</label><span class="cnt"><button class="dbtn" data-dact="d-">−</button><b>${D.d}</b><button class="dbtn" data-dact="d+">+</button></span>
 <label for="dp">Provinz</label>${dsel("prov",[["","– keine –"],...pr],D.prov)}
@@ -42,10 +42,10 @@ $("#dayroot").innerHTML=`<div class="dgrid"><div class="dmain"><div class="pills
 <p class="mute" style="margin:10px 0 0">Die Provinz stellt zugleich den Provinzfilter für neue Gegner im Simulator ein.</p></div>
 ${regCard()}<div class="dcard"><h2>Gegnerstapel</h2><p style="margin:0 0 4px">Gesamtstufe (KS) = EP-Zähler × Spieler = <b>${ks}</b></p><p class="mute" style="margin:0">Zusammensetzung: ${ksRez(ks)}. Du ziehst immer den Gegner mit der größten Stufe, die höchstens der übrigen KS entspricht (Anleitung S. 54f).</p></div>
 <div class="dcard pconly"><button class="dbtn" data-dact="sim">Zum Schlacht-Simulator →</button> <button class="dbtn" data-dact="reset">Neue Kampagne</button></div></aside></div>`}
-function showView(v){["day","bat","sim","adv","chr"].forEach(x=>{$("#view-"+x).hidden=v!==x;$("#tb-"+x).setAttribute("aria-pressed",v===x)});try{localStorage.setItem("tes-view",v)}catch(e){}if(v==="sim")render();else if(v==="bat")brender();else if(v==="adv"){if(typeof arender==="function")arender()}else if(v==="chr"){if(typeof crender==="function")crender()}else rday()}
+function showView(v){if(!VIEWS.includes(v))v="home";if(v==="sim"){const c=VIEWS.find(x=>$("#view-"+x)&&!$("#view-"+x).hidden);SIMBACK=(c==="day"||c==="bat")?c:null}VIEWS.forEach(x=>{const e=$("#view-"+x);if(e)e.hidden=v!==x});try{localStorage.setItem("tes-view",v);sessionStorage.setItem("tes-view-s",v)}catch(e){}navRender(v);if(v==="sim")render();else if(v==="bat")brender();else if(v==="adv"){if(typeof arender==="function")arender()}else if(v==="chr"){if(typeof crender==="function")crender()}else if(v==="stat"){if(typeof srender==="function")srender()}else if(v==="home")hrender();else rday()}
 const nextDay=()=>{DAY.started=true;DAY.ph=0;DAY.st={};DAY.enc="";DAY.res="";DAY.skipRest=false;DAY.rew=2};
 document.addEventListener("click",e=>{
-const tb=e.target.closest(".tabb");if(tb){showView({"tb-day":"day","tb-bat":"bat","tb-sim":"sim","tb-adv":"adv","tb-chr":"chr"}[tb.id]);return}
+const nv=e.target.closest("[data-nav]");if(nv){showView(nv.dataset.nav);window.scrollTo(0,0);return}
 const ph=e.target.closest("[data-dph]");if(ph){DAY.ph=+ph.dataset.dph;dsave();rday();return}
 const a=e.target.closest("[data-dact]");if(!a)return;const k=a.dataset.dact;
 if(k==="sim"){showView("sim");return}

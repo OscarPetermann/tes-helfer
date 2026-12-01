@@ -63,4 +63,4 @@ else if(d.bsel!==undefined){const k=d.bsel;if(k==="dif"){DAY.dif=t.value;dsave()
 else if(d.bnum!==undefined){DAY.n=Math.min(4,Math.max(1,parseInt(t.value)||1));BAT.start=Math.min(BAT.start,DAY.n);dsave();bsave();brender()}});
 if(DAY.prov&&!pfs().length)S.pfs=[DAY.prov];
 render();
-showView((()=>{try{const x=localStorage.getItem("tes-view");return["sim","bat","adv","chr"].includes(x)?x:"day"}catch(e){return"day"}})());
+showView((()=>{try{if(window.innerWidth<=700)return"day";const x=sessionStorage.getItem("tes-view-s");return VIEWS.includes(x)?x:"home"}catch(e){return"home"}})());

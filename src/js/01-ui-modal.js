@@ -35,7 +35,7 @@ collect:f=>({name:(f.querySelector('[data-f="name"]').value.trim()||"Kampagne "+
 const list=[],seen=new Set();let id=0;r.rows.forEach(w=>{let ch=w.from?LIB.list.find(c=>c.id===+w.from):null;if(ch&&seen.has(ch.id))return;if(!ch)ch=libNew({name:w.n||undefined,volk:w.v,klasse:list.some(x=>nm(x.klasse)===nm(w.k))?"":w.k});seen.add(ch.id);list.push(advFromChar(ch,++id))});
 const adv={camp:{partie:1,gep:0,q:[{g:"",p:""},{g:"",p:""},{g:"",p:""}],stich:"",eff:""},list,sel:list[0]?list[0].id:null,n:id};
 const day={d:1,ph:0,st:{m1:true},prov:"",wet:"Sonne",dif:"Adept",n:Math.min(4,Math.max(1,list.length)),ep:0,enc:"",res:"",rew:2,skipRest:false};
-cStore(CAMP.cur);const nid=++CAMP.n;CAMP.list.push({id:nid,name:r.name,t:Date.now()});lss(cKey(nid),JSON.stringify({"tes-adv":JSON.stringify(adv),"tes-day":JSON.stringify(day)}));CAMP.cur=nid;cLoad(nid);lss("tes-view","adv");cSave();location.reload()})}
+cStore(CAMP.cur);const nid=++CAMP.n;CAMP.list.push({id:nid,name:r.name,t:Date.now()});lss(cKey(nid),JSON.stringify({"tes-adv":JSON.stringify(adv),"tes-day":JSON.stringify(day)}));CAMP.cur=nid;cLoad(nid);lss("tes-view","adv");try{sessionStorage.setItem("tes-view-s","adv")}catch(e){}cSave();location.reload()})}
 document.getElementById("cbar").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;const a=b.dataset.c,c=cCur();
 const nameDlg=(t,v,ok)=>uiModal({title:t,ok,html:`<label>Name<input data-f="n" value="${uesc(v)}"></label>`,collect:f=>f.querySelector("input").value.trim().slice(0,60)});
 if(a==="new")newCampaign();

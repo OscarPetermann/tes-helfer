@@ -27,7 +27,7 @@ const recvDlg=()=>uiModal({title:"Code einfügen",ok:"Weiter",html:`<label>Über
 document.getElementById("cbar").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;if(b.dataset.c==="send")showCode();else if(b.dataset.c==="recv")recvDlg()});
 // Ansicht
 const isPhone=()=>{const m=lsg("tes-mode")||"auto";return m==="handy"||(m==="auto"&&innerWidth<=700)};
-const apv=()=>{const p=isPhone();document.body.classList.toggle("phone",p);const mb=document.getElementById("modeb");if(mb)mb.textContent=p?"Ansicht: Handy":"Ansicht: PC";if(p){const v=lsg("tes-view");if(["sim","adv","chr"].includes(v))showView("day")}};
+const apv=()=>{const p=isPhone();document.body.classList.toggle("phone",p);const mb=document.getElementById("modeb");if(mb)mb.textContent=p?"Ansicht: Handy":"Ansicht: PC";if(p){const c=VIEWS.find(x=>!document.getElementById("view-"+x).hidden);if(!["day","bat"].includes(c))showView("day")}};
 document.getElementById("modeb").addEventListener("click",()=>{lss("tes-mode",isPhone()?"pc":"handy");apv()});
 addEventListener("resize",()=>{if((lsg("tes-mode")||"auto")==="auto")apv()});
 apv();
@@ -36,7 +36,7 @@ apv();
 const campChars=()=>{const R=document.getElementById("cchars");if(!R||typeof ADV==="undefined")return;const L=ADV.list||[];
  R.innerHTML=L.length?`<span class="cl">Mit dabei:</span>`+L.map(x=>`<button type="button" class="cchar${x.aktiv?"":" off"}" data-cc="${x.id}" title="${x.aktiv?"spielt mit":"pausiert"}">${typeof avatar==="function"?avatar(x):""}<span><b>${uesc(x.name||"?")}</b><small>${uesc([x.volk,x.klasse].filter(Boolean).join(" · ")||"Volk und Klasse offen")}${x.aktiv?"":" · pausiert"}</small></span></button>`).join(""):`<span class="mute">Noch keine Abenteurer in dieser Kampagne. Lege sie im Reiter „Abenteurer“ an.</span>`};
 document.getElementById("cchars").addEventListener("click",e=>{const b=e.target.closest("[data-cc]");if(!b||document.body.classList.contains("phone"))return;ADV.sel=+b.dataset.cc;showView("adv")});
-const _sv=showView;showView=function(v){if(document.body.classList.contains("phone")&&["sim","adv","chr"].includes(v))v="day";_sv(v);campChars()};
+const _sv=showView;showView=function(v){if(document.body.classList.contains("phone")&&!["day","bat"].includes(v))v="day";_sv(v);campChars()};
 const _ar=arender;arender=function(){_ar.apply(this,arguments);campChars()};
 campChars();
 if(location.hash.indexOf("#u=")===0){const h=location.hash;history.replaceState(null,"",location.pathname+location.search);setTimeout(()=>importCode(h),200)}
