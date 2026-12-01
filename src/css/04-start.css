@@ -18,3 +18,11 @@ body[data-sec="home"] #cchars,body[data-sec="chr"] #cchars,body[data-sec="stat"]
 /* Im Tracker nur Kampagnenwahl und Übergabecode, Verwaltung liegt unter Kampagnen */
 body[data-sec="tracker"]:not(.phone) #cbar [data-c="new"],body[data-sec="tracker"]:not(.phone) #cbar [data-c="ren"],body[data-sec="tracker"]:not(.phone) #cbar [data-c="dup"],body[data-sec="tracker"]:not(.phone) #cbar [data-c="del"],body[data-sec="tracker"]:not(.phone) #cbar [data-c="exp"],body[data-sec="tracker"]:not(.phone) #cbar [data-c="imp"]{display:none}
 @media(max-width:700px){.secbar .homeb{display:none}}
+/* Charakterstatus */
+.ccard{position:relative}
+.cstat{display:inline-block;padding:3px 9px;border-radius:999px;font:600 .78em/1.3 Inter,system-ui,sans-serif;border:1px solid transparent;white-space:nowrap}
+.ccard>.cstat{position:absolute;top:8px;right:8px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.cstat.s-neu{background:#e3f1de;color:#2c5a24;border-color:#a9cf9f}
+.cstat.s-camp{background:#fbe9c4;color:#7a4b00;border-color:#e0b25d}
+.cstat.s-done{background:#e4e1ec;color:#46405c;border-color:#b3adc9}
+@media(prefers-color-scheme:dark){.cstat.s-neu{background:#24401f;color:#c4e8bb;border-color:#4d7a43}.cstat.s-camp{background:#4a3410;color:#ffd994;border-color:#8c6a2a}.cstat.s-done{background:#322f45;color:#d3cee9;border-color:#5b5578}}
