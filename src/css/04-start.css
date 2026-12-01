@@ -21,7 +21,8 @@ body[data-sec="tracker"]:not(.phone) #cbar [data-c="new"],body[data-sec="tracker
 /* Charakterstatus */
 .ccard{position:relative}
 .cstat{display:inline-block;padding:3px 9px;border-radius:999px;font:600 .78em/1.3 Inter,system-ui,sans-serif;border:1px solid transparent;white-space:nowrap}
-.ccard>.cstat{position:absolute;top:8px;right:8px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.ccard .cpic{position:relative}
+.ccard .cpic>.cstat{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .cstat.s-neu{background:#e3f1de;color:#2c5a24;border-color:#a9cf9f}
 .cstat.s-camp{background:#fbe9c4;color:#7a4b00;border-color:#e0b25d}
 .cstat.s-done{background:#e4e1ec;color:#46405c;border-color:#b3adc9}

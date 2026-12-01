@@ -203,7 +203,8 @@ body[data-sec="tracker"]:not(.phone) #cbar [data-c="new"],body[data-sec="tracker
 /* Charakterstatus */
 .ccard{position:relative}
 .cstat{display:inline-block;padding:3px 9px;border-radius:999px;font:600 .78em/1.3 Inter,system-ui,sans-serif;border:1px solid transparent;white-space:nowrap}
-.ccard>.cstat{position:absolute;top:8px;right:8px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.ccard .cpic{position:relative}
+.ccard .cpic>.cstat{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .cstat.s-neu{background:#e3f1de;color:#2c5a24;border-color:#a9cf9f}
 .cstat.s-camp{background:#fbe9c4;color:#7a4b00;border-color:#e0b25d}
 .cstat.s-done{background:#e4e1ec;color:#46405c;border-color:#b3adc9}
@@ -906,7 +907,7 @@ const portOf=o=>PORT.find(p=>p.id===o.bild)||PORT.find(p=>p.v===o.volk)||null;
 function hero(o,extra){const p=portOf(o),vd=VOLKD[o.volk],e=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 return `<div class="hero"><div class="pic">${p?`<img src="${p.s}" alt="${e(p.t)}">`:`<div class="nopic">${e((o.name||"?").slice(0,1))}</div>`}</div><div class="hinfo"><div class="hname">${e(o.name||"Unbenannt")}</div><div class="hsub">${[o.volk,o.klasse].filter(Boolean).map(e).join(" · ")||"Volk und Klasse noch offen"}${o.meister?' <span class="gem">★ Meister</span>':""}${o.spieler?` <span class="mute">· Spieler: ${e(o.spieler)}</span>`:""}</div>${vd?`<div class="vf"><b>${e(vd.fn)}</b> ${e(vd.txt)}</div>`:""}<div class="atts">${ATT.map(a=>`<div class="att"><i style="background:${a[2]}">${+o[a[1]]||0}</i><span style="--c:${a[2]}">${a[0]}</span></div>`).join("")}</div>${extra||""}</div></div>`}
 function avatar(o){const p=portOf(o);return p?`<img class="av" src="${p.s}" alt="">`:`<span class="av nopic">${String(o.name||"?").slice(0,1)}</span>`}
-function ccard(o,sel,attr,x){const p=portOf(o);return `<button class="ccard${sel?" sel":""}" ${attr}><span class="cpic">${p?`<img src="${p.s}" alt="">`:`<span class="nopic">${String(o.name||"?").slice(0,1)}</span>`}</span><span class="cnm">${aesc(o.name||"?")}</span><span class="csb">${[o.volk,o.klasse].filter(Boolean).map(aesc).join(" · ")||"–"}</span><span class="cats">${ATT.map(a=>`<span style="background:${a[2]}" title="${a[0]}">${+o[a[1]]||0}</span>`).join("")}</span>${x||""}</button>`}
+function ccard(o,sel,attr,x){const p=portOf(o);return `<button class="ccard${sel?" sel":""}" ${attr}><span class="cpic">${p?`<img src="${p.s}" alt="">`:`<span class="nopic">${String(o.name||"?").slice(0,1)}</span>`}${x||""}</span><span class="cnm">${aesc(o.name||"?")}</span><span class="csb">${[o.volk,o.klasse].filter(Boolean).map(aesc).join(" · ")||"–"}</span><span class="cats">${ATT.map(a=>`<span style="background:${a[2]}" title="${a[0]}">${+o[a[1]]||0}</span>`).join("")}</span></button>`}
 </script>
 <script>// Klassen (Klassenkarten) – Charakter-Bibliothek, Zufallscharakter Schritt 3.
 // n = Name, d = Passiv-Fähigkeit (Kurzbeschreibung auf den Auswahlkarten),
